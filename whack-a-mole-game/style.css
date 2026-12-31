@@ -1,0 +1,631 @@
+/* =========================================================
+   NEON WHACK-A-MOLE ARCADE — 100% PURE CSS ENGINE
+   ========================================================= */
+:root {
+    --bg: #0b0f1a;
+    --panel: #131b2e;
+    --surface: #1b2640;
+    --neon-cyan: #22d3ee;
+    --neon-pink: #f43f5e;
+    --neon-gold: #facc15;
+    --neon-green: #4ade80;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: 16px;
+}
+
+/* Visually hidden without display:none so CSS counters still increment */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Weighted CSS Score Counter (+1 normal mole, +2 golden mole) */
+.game-form {
+    width: 100%;
+    max-width: 540px;
+    counter-reset: score;
+}
+
+.mole-check:checked {
+    counter-increment: score 1;
+}
+
+.mole-check.mole-gold:checked {
+    counter-increment: score 2;
+}
+
+.score-value::after {
+    content: counter(score);
+}
+
+/* Arcade Cabinet Container */
+.arcade-cabinet {
+    position: relative;
+    background: var(--panel);
+    border: 2px solid rgba(34, 211, 238, 0.3);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(34, 211, 238, 0.12);
+    overflow: hidden;
+}
+
+/* HUD Header */
+.hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 12px;
+}
+
+/* Live CSS-Synced Difficulty Stage Ticker */
+.stage-ticker {
+    height: 22px;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.stage-track {
+    display: flex;
+    flex-direction: column;
+}
+
+.stage-pill {
+    height: 22px;
+    line-height: 22px;
+    display: inline-block;
+    width: fit-content;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    padding: 0 10px;
+    border-radius: 999px;
+    color: var(--bg);
+}
+
+.stage-pill.s1 {
+    background: var(--neon-cyan);
+}
+
+.stage-pill.s2 {
+    background: var(--neon-gold);
+}
+
+.stage-pill.s3 {
+    background: var(--neon-pink);
+    color: #ffffff;
+}
+
+#start-game:checked~.arcade-cabinet .stage-track {
+    animation: stage-shift 22.5s steps(1) forwards;
+}
+
+@keyframes stage-shift {
+    0% {
+        transform: translateY(0);
+    }
+
+    35.5% {
+        transform: translateY(-22px);
+    }
+
+    /* 8.0s: Stage 2 */
+    65.7% {
+        transform: translateY(-44px);
+    }
+
+    /* 14.8s: Stage 3 */
+    100% {
+        transform: translateY(-44px);
+    }
+}
+
+.hud h1 {
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+}
+
+.scoreboard {
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 8px 14px;
+    text-align: right;
+}
+
+.scoreboard .label {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+}
+
+.scoreboard .score-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--neon-gold);
+}
+
+.scoreboard .score-max {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+/* 22.5-Second Countdown Timer Bar */
+.timer-track {
+    width: 100%;
+    height: 10px;
+    background: var(--surface);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.timer-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-pink), var(--neon-gold), var(--neon-cyan));
+    transform-origin: left center;
+}
+
+#start-game:checked~.arcade-cabinet .timer-fill {
+    animation: timer-drain 22.5s linear forwards;
+}
+
+@keyframes timer-drain {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}
+
+/* 3x3 Board Grid with Custom Inline-SVG Mallet Cursor */
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    user-select: none;
+    touch-action: manipulation;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cg transform='rotate(-25 18 18)'%3E%3Crect x='15' y='14' width='6' height='18' rx='3' fill='%23cbd5e1' stroke='%230f172a' stroke-width='2'/%3E%3Crect x='5' y='5' width='26' height='12' rx='4' fill='%23f43f5e' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 12 12, crosshair;
+}
+
+/* Hammer Swings Down on Click! */
+.board:active {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cg transform='rotate(-65 18 18)'%3E%3Crect x='15' y='14' width='6' height='18' rx='3' fill='%23cbd5e1' stroke='%230f172a' stroke-width='2'/%3E%3Crect x='5' y='5' width='26' height='12' rx='4' fill='%23facc15' stroke='%23ffffff' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") 12 12, crosshair;
+}
+
+.hole {
+    position: relative;
+    aspect-ratio: 1 / 0.95;
+    background: radial-gradient(ellipse at bottom, #050811 45%, #1e293b 100%);
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 12px 24px rgba(0, 0, 0, 0.8);
+}
+
+/* Foreground dirt rim so moles emerge from inside the hole */
+.hole-rim {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 22%;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border-top: 3px solid var(--neon-cyan);
+    border-radius: 50% 50% 0 0 / 35% 35% 0 0;
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Pure-CSS Mole Character */
+.mole {
+    position: absolute;
+    bottom: 8%;
+    left: 14%;
+    width: 72%;
+    height: 78%;
+    background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+    border-radius: 50% 50% 18% 18%;
+    border: 3px solid #fecdd3;
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.55);
+    z-index: 2;
+    transform: translateY(120%);
+    cursor: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.08s ease, opacity 0.08s ease;
+}
+
+.mole:active {
+    filter: brightness(1.45);
+}
+
+/* Golden Bonus Mole Styling (+2 Points) */
+.mole.is-gold {
+    background: linear-gradient(180deg, #fef08a 0%, #eab308 55%, #ca8a04 100%);
+    border-color: #ffffff;
+    box-shadow: 0 0 24px rgba(250, 204, 21, 0.85);
+}
+
+.mole .crown {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 12px solid #ffffff;
+    filter: drop-shadow(0 0 4px var(--neon-gold));
+}
+
+/* Mole Eyes */
+.mole .eyes::before,
+.mole .eyes::after {
+    content: "";
+    position: absolute;
+    top: 26%;
+    width: 12px;
+    height: 12px;
+    background: #0f172a;
+    border-radius: 50%;
+    box-shadow: inset 3px 3px 0 #ffffff;
+}
+
+.mole .eyes::before {
+    left: 24%;
+}
+
+.mole .eyes::after {
+    right: 24%;
+}
+
+/* Mole Nose */
+.mole .nose {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 11px;
+    background: var(--neon-gold);
+    border-radius: 50%;
+}
+
+.mole.is-gold .nose {
+    background: #ef4444;
+}
+
+/* Comic-Book Hit Burst FX ("BONK! +1", "GOLD! +2") */
+.hit-fx {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    transform: translate(-50%, 0) scale(0.4);
+    font-size: 0.95rem;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    color: var(--neon-cyan);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 12px rgba(34, 211, 238, 0.8);
+    white-space: nowrap;
+    z-index: 4;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hit-fx.fx-gold {
+    font-size: 1.05rem;
+    color: var(--neon-gold);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95), 0 0 16px rgba(250, 204, 21, 0.95);
+}
+
+@keyframes pop-fx {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 10px) scale(0.5) rotate(-8deg);
+    }
+
+    25% {
+        opacity: 1;
+        transform: translate(-50%, -14px) scale(1.2) rotate(4deg);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -40px) scale(0.95) rotate(0deg);
+    }
+}
+
+/* Trigger Comic Burst the exact moment each mole is whacked */
+#m1:checked~.arcade-cabinet .fx-1,
+#m2:checked~.arcade-cabinet .fx-2,
+#m3:checked~.arcade-cabinet .fx-3,
+#m4:checked~.arcade-cabinet .fx-4,
+#m5:checked~.arcade-cabinet .fx-5,
+#m6:checked~.arcade-cabinet .fx-6,
+#m7:checked~.arcade-cabinet .fx-7,
+#m8:checked~.arcade-cabinet .fx-8,
+#m9:checked~.arcade-cabinet .fx-9,
+#m10:checked~.arcade-cabinet .fx-10,
+#m11:checked~.arcade-cabinet .fx-11,
+#m12:checked~.arcade-cabinet .fx-12,
+#m13:checked~.arcade-cabinet .fx-13,
+#m14:checked~.arcade-cabinet .fx-14,
+#m15:checked~.arcade-cabinet .fx-15,
+#m16:checked~.arcade-cabinet .fx-16,
+#m17:checked~.arcade-cabinet .fx-17,
+#m18:checked~.arcade-cabinet .fx-18 {
+    animation: pop-fx 0.55s ease-out forwards;
+}
+
+/* Clean Pop-Up Keyframes (No pointer-events toggle = zero dropped taps!) */
+@keyframes mole-pop {
+
+    0%,
+    100% {
+        transform: translateY(120%);
+    }
+
+    12%,
+    72% {
+        transform: translateY(2%);
+    }
+
+    90% {
+        transform: translateY(120%);
+    }
+}
+
+/* =========================================================
+   PROGRESSIVE DIFFICULTY SCHEDULE (Medium -> Fast -> Hard)
+   Scrambled order across all 9 holes, 1 pop per mole
+   ========================================================= */
+
+/* STAGE 1: MEDIUM (1.50s – 1.65s) */
+#start-game:checked~.arcade-cabinet .mole-5 {
+    animation: mole-pop 1.65s ease 0.4s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-1 {
+    animation: mole-pop 1.60s ease 1.7s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-8 {
+    animation: mole-pop 1.60s ease 3.0s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-3 {
+    animation: mole-pop 1.55s ease 4.3s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-6 {
+    animation: mole-pop 1.45s ease 5.6s 1;
+}
+
+/* Gold #1 */
+#start-game:checked~.arcade-cabinet .mole-2 {
+    animation: mole-pop 1.50s ease 6.8s 1;
+}
+
+/* STAGE 2: FAST (1.25s – 1.40s) */
+#start-game:checked~.arcade-cabinet .mole-9 {
+    animation: mole-pop 1.40s ease 8.0s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-4 {
+    animation: mole-pop 1.35s ease 9.2s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-7 {
+    animation: mole-pop 1.35s ease 10.4s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-10 {
+    animation: mole-pop 1.30s ease 11.5s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-15 {
+    animation: mole-pop 1.30s ease 12.6s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-12 {
+    animation: mole-pop 1.20s ease 13.7s 1;
+}
+
+/* Gold #2 */
+
+/* STAGE 3: HARDCORE FINALE (1.00s – 1.15s) */
+#start-game:checked~.arcade-cabinet .mole-17 {
+    animation: mole-pop 1.15s ease 14.8s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-14 {
+    animation: mole-pop 1.15s ease 15.8s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-11 {
+    animation: mole-pop 1.10s ease 16.9s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-16 {
+    animation: mole-pop 1.10s ease 18.0s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-13 {
+    animation: mole-pop 1.05s ease 19.2s 1;
+}
+
+#start-game:checked~.arcade-cabinet .mole-18 {
+    animation: mole-pop 1.00s ease 20.4s 1;
+}
+
+/* Gold #3 */
+
+/* Whacked State: Immediately hide & disable any checked mole */
+#m1:checked~.arcade-cabinet label[for="m1"],
+#m2:checked~.arcade-cabinet label[for="m2"],
+#m3:checked~.arcade-cabinet label[for="m3"],
+#m4:checked~.arcade-cabinet label[for="m4"],
+#m5:checked~.arcade-cabinet label[for="m5"],
+#m6:checked~.arcade-cabinet label[for="m6"],
+#m7:checked~.arcade-cabinet label[for="m7"],
+#m8:checked~.arcade-cabinet label[for="m8"],
+#m9:checked~.arcade-cabinet label[for="m9"],
+#m10:checked~.arcade-cabinet label[for="m10"],
+#m11:checked~.arcade-cabinet label[for="m11"],
+#m12:checked~.arcade-cabinet label[for="m12"],
+#m13:checked~.arcade-cabinet label[for="m13"],
+#m14:checked~.arcade-cabinet label[for="m14"],
+#m15:checked~.arcade-cabinet label[for="m15"],
+#m16:checked~.arcade-cabinet label[for="m16"],
+#m17:checked~.arcade-cabinet label[for="m17"],
+#m18:checked~.arcade-cabinet label[for="m18"] {
+    animation: none;
+    transform: translateY(120%) scale(0.75);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Overlays (Start & Game Over) */
+.overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 15, 26, 0.92);
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 28px;
+    gap: 14px;
+    z-index: 10;
+}
+
+.overlay h2 {
+    font-size: 2rem;
+    letter-spacing: 1px;
+    color: var(--neon-cyan);
+}
+
+.overlay p {
+    color: var(--muted);
+    max-width: 340px;
+    line-height: 1.5;
+}
+
+.gold-text {
+    color: var(--neon-gold);
+    font-weight: 700;
+}
+
+.final-score-line {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text) !important;
+}
+
+.final-score-line .score-value {
+    color: var(--neon-gold);
+}
+
+/* Hide Start Screen once game begins */
+#start-game:checked~.arcade-cabinet .start-screen {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Game Over Overlay waits 22.5s then fades in */
+.gameover-screen {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 20;
+}
+
+#start-game:checked~.arcade-cabinet .gameover-screen {
+    animation: show-gameover 0.35s ease 22.5s forwards;
+}
+
+@keyframes show-gameover {
+    to {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+
+/* Win vs Lose Detection (12+ whacked moles = Victory!) */
+.status-win,
+.status-sub-win {
+    display: none;
+}
+
+.status-win {
+    color: var(--neon-green) !important;
+}
+
+.status-lose {
+    color: var(--neon-pink) !important;
+}
+
+.game-form:has(.mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked) .status-win,
+.game-form:has(.mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked) .status-sub-win {
+    display: block;
+}
+
+.game-form:has(.mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked) .status-lose,
+.game-form:has(.mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked ~ .mole-check:checked) .status-sub-lose {
+    display: none;
+}
+
+/* Primary Action Button */
+.btn-primary {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--neon-cyan), #3b82f6);
+    color: var(--bg);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(34, 211, 238, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(34, 211, 238, 0.5);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}

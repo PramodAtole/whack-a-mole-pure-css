@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Whack-a-Mole | Pure HTML & CSS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Form wrapper enables 100% pure-CSS replay via button[type="reset"] -->
+    <form class="game-form" autocomplete="off">
+
+        <!-- Game State Trigger -->
+        <input type="checkbox" id="start-game" class="sr-only">
+
+        <!-- 18 Mole Hit Trackers (Placed before HUD so CSS counters read the total) -->
+        <input type="checkbox" id="m1" class="mole-check sr-only">
+        <input type="checkbox" id="m2" class="mole-check sr-only">
+        <input type="checkbox" id="m3" class="mole-check sr-only">
+        <input type="checkbox" id="m4" class="mole-check sr-only">
+        <input type="checkbox" id="m5" class="mole-check sr-only">
+        <input type="checkbox" id="m6" class="mole-check sr-only">
+        <input type="checkbox" id="m7" class="mole-check sr-only">
+        <input type="checkbox" id="m8" class="mole-check sr-only">
+        <input type="checkbox" id="m9" class="mole-check sr-only">
+        <input type="checkbox" id="m10" class="mole-check sr-only">
+        <input type="checkbox" id="m11" class="mole-check sr-only">
+        <input type="checkbox" id="m12" class="mole-check sr-only">
+        <input type="checkbox" id="m13" class="mole-check sr-only">
+        <input type="checkbox" id="m14" class="mole-check sr-only">
+        <input type="checkbox" id="m15" class="mole-check sr-only">
+        <input type="checkbox" id="m16" class="mole-check sr-only">
+        <input type="checkbox" id="m17" class="mole-check sr-only">
+        <input type="checkbox" id="m18" class="mole-check sr-only">
+
+        <main class="arcade-cabinet">
+            <!-- Top HUD -->
+            <header class="hud">
+                <div class="brand">
+                    <span class="badge">PURE CSS</span>
+                    <h1>WHACK-A-MOLE</h1>
+                </div>
+                <div class="scoreboard">
+                    <span class="label">SCORE</span>
+                    <span class="score-value"></span><span class="score-max"> / 18</span>
+                </div>
+            </header>
+
+            <!-- 25-Second CSS Animated Timer Bar -->
+            <div class="timer-track" aria-label="Time remaining">
+                <div class="timer-fill"></div>
+            </div>
+
+            <!-- 3x3 Arcade Board (2 staggered mole waves per hole) -->
+            <section class="board" aria-label="Game Board">
+                <div class="hole">
+                    <label for="m1" class="mole mole-1"><span class="eyes"></span><span class="nose"></span></label>
+                    <label for="m10" class="mole mole-10"><span class="eyes"></span><span class="nose"></span></label>
+                    <div class="hole-rim"></div>
+                </div>
+                <div class="hole">
+                    <label for="m2" class="mole mole-2"><span class="eyes"></span><span class="nose"></span></label>
+                    <label for="m11" class="mole mole-11"><span class="eyes"></span><span class="nose"></span></label>
+                    <div class="hole-rim"></div>
+                </div>
+                <div class="hole">
+                    <label for="m3" class="mole mole-3"><span class="eyes"></span><span class="nose"></span></label>
+                    <label for="m12" class="mole mole-12"><span class="eyes"></span><span class="nose"></span></label>
+                    <div class="hole-rim"></div>
+                </div>
+                <div class="hole">
+                    <label for="m4" class="mole mole-4"><span class="eyes"></span><span class="nose"></span></label>
+                    <label for="m13" class="mole mole-13"><span class="eyes"></span><span class="nose"></span></label>
+                    <div class="hole-rim"></div>
+                </div>
+                <div class="hole">
+                    <label for="m5" class="mole mole-5"><span class="eyes"></span><span class="nose"></span></label>
+                    <label for="m14" class="mole mole-14"><span class="eyes"></span><span class="nose"></span></label>
+                    <div class="hole-rim"></div>
+                </div>
+                <div class="hole">
+                    <label for="m6" class="mole mole-6"><span class="eyes"></span><span class="nose"></span></label>
+                    <label for="m15" class="mole mole-15"><span class="eyes"></span><span class="nose"></span></label>
+                    <div class="hole-rim"></div>
+                </div>
+                <div class="hole">
+                    <label for="m7" class="mole mole-7"><span class="eyes"></span><span class="nose"></span></label>
+                    <label for="m16" class="mole mole-16"><span class="eyes"></span><span class="nose"></span></label>
+                    <div class="hole-rim"></div>
+                </div>
+                <div class="hole">
+                    <label for="m8" class="mole mole-8"><span class="eyes"></span><span class="nose"></span></label>
+                    <label for="m17" class="mole mole-17"><span class="eyes"></span><span class="nose"></span></label>
+                    <div class="hole-rim"></div>
+                </div>
+                <div class="hole">
+                    <label for="m9" class="mole mole-9"><span class="eyes"></span><span class="nose"></span></label>
+                    <label for="m18" class="mole mole-18"><span class="eyes"></span><span class="nose"></span></label>
+                    <div class="hole-rim"></div>
+                </div>
+            </section>
+
+            <!-- Start Overlay -->
+            <div class="overlay start-screen">
+                <h2>READY TO WHACK?</h2>
+                <p>Click the neon moles as they pop up. Score <strong>10 or more</strong> within 25 seconds to win!</p>
+                <label for="start-game" class="btn-primary">START GAME</label>
+            </div>
+
+            <!-- Game Over Overlay (Triggered automatically at 25s via CSS animation) -->
+            <div class="overlay gameover-screen">
+                <h2 class="status-lose">TIME'S UP!</h2>
+                <h2 class="status-win">VICTORY!</h2>
+                <p class="final-score-line">Final Score: <span class="score-value"></span> / 18</p>
+                <p class="status-sub-lose">You needed 10+ hits to win. Give it another shot!</p>
+                <p class="status-sub-win">Lightning reflexes! You conquered the arcade.</p>
+                <button type="reset" class="btn-primary">PLAY AGAIN</button>
+            </div>
+        </main>
+    </form>
+</body>
+
+</html>
